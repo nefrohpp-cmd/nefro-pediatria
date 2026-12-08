@@ -265,12 +265,14 @@ function cleanLine(s){
  return String(s||'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
 }
 function splitLabTokens(raw){
- return raw.replace(/\r/g,'\n').split(/[|\n]+/).map(x=>cleanLine(x)).filter(Boolean);
+ return raw.replace(/\r/g,'\n').split(/[|\n]+/).map(cleanLine).filter(Boolean);
 }
 function firstLabValue(s){
  let x=String(s||'').replace(/\*\*/g,'').trim();
  x=x.replace(/^(?:resultado|valor)\s*[:=-]?\s*/i,'');
- const m=x.match(/(?:<\s*\d+(?:[.,]\d+)?|>\s*\d+(?:[.,]\d+)?|[-+]?\d+(?:[.,]\d+)?)(?:\s*(?:mg\/dL|g\/dL|g%|mEq\/L|mmol\/L|µmol\/L|umol\/L|U\/L|UI\/L|%|\/mm[³3]|mil\/mm[³3]|fL|pg|秒))?/i);
+ x=x.replace(/^(?:inferior\s+a|menor\s+que|abaixo\s+de)\s*/i,'<');
+ x=x.replace(/^(?:superior\s+a|maior\s+que|acima\s+de)\s*/i,'>');
+ const m=x.match(/(?:<\s*\d+(?:[.,]\d+)?|>\s*\d+(?:[.,]\d+)?|[-+]?\d+(?:[.,]\d+)?)(?:\s*(?:mg\/dL|g\/dL|g%|mEq\/L|mmol\/L|µmol\/L|umol\/L|U\/L|UI\/L|%|\/mm[³3]|mil\/mm[³3]|fL|pg))?/i);
  if(m)return m[0].trim();
  const t=x.match(/\b(n[aã]o detect[aá]vel|n[aã]o reagente|negativo|negativa|positivo|positiva|ausente|presente|reagente|incont[aí]veis|raras?|numerosas?)\b/i);
  return t?t[0]:'';
@@ -278,49 +280,73 @@ function firstLabValue(s){
 function examHeader(token){
  return /\b(?:PAD|PA2|DB|ASSINADO|EM ANDAMENTO|AGUARDO)\b/i.test(token) && /\s-\s/.test(token);
 }
-function headerName(token){return cleanLine(token.split(/\s+(?:PAD|PA2|DB|ASSINADO|EM ANDAMENTO|AGUARDO)\b/i)[0]).replace(/^[A-Z0-9]+\s*-\s*/i,'').trim();}
+function headerName(token){
+ return cleanLine(token.split(/\s+(?:PAD|PA2|DB|ASSINADO|EM ANDAMENTO|AGUARDO)\b/i)[0]).replace(/^[A-Z0-9]+\s*-\s*/i,'').trim();
+}
 function formatLabs(){
  const raw=$('labInput').value;
  if(!raw.trim()){$('labOutput').textContent='Cole os exames antes de formatar.';return;}
- const tokens=splitLabTokens(raw), found=[], pending=[], unknown=[];
- let currentExam='', gaso=false, coag=false, tempoCount=0;
- const add=(label,value,group='serum')=>{if(value)found.push({label,value,group});};
+ const tokens=splitLabTokens(raw), found=[], pending=[], unknown=[], differential=[];
+ let currentExam='', gaso=false, coag=false, urineContext=false, pcContext=false, cultureContext=false, tempoCount=0, pcProtein='', pcCreat='';
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const aliases=[
-  [/^(?:hemoglobina|hb)\b/,'Hb','blood'],[/^(?:hematocrito|ht)\b/,'Ht','blood'],[/^(?:leucocitos(?: totais)?|leuco)\b/,'Leuco','blood'],[/^(?:plaquetas|plaq)\b/,'Plaq','blood'],
-  [/^(?:creatinina|cr)\b/,'Cr'],[/^(?:ureia|ur|ure)\b/,'Ur'],[/^(?:sodio|na)\b/,'Na'],[/^(?:potassio|k)\b/,'K'],[/^(?:cloro|cl)\b/,'Cl'],[/^(?:calcio ionizavel|calcio ionizado|cai)\b/,'CaI'],[/^(?:calcio total|calcio|cat)\b/,'CaT'],[/^(?:fosforo|fosfato|p)\b/,'P'],[/^(?:magnesio|mg)\b/,'Mg'],[/^(?:glicose|glicemia|glic)\b/,'Glic'],[/^(?:albumina|alb)\b/,'Alb'],[/^(?:proteina c reativa|pcr)\b/,'PCR'],[/^(?:aspartato aminotransferase|ast|tgo)\b/,'AST'],[/^(?:alanina aminotransferase|alt|tgp)\b/,'ALT'],[/^(?:fosfatase alcalina|fa)\b/,'FA'],[/^(?:gama.?gt|ggt)\b/,'GGT'],[/^(?:bilirrubina total|bt)\b/,'BT'],[/^(?:vitamina d|25.?hidroxi)\b/,'Vit D'],[/^(?:pth|paratormonio)\b/,'PTH'],
-  [/^(?:hemacias|hemacias urinarias)\b/,'Hm','urine'],[/^(?:densidade)\b/,'Dens','urine'],[/^(?:proteina urinaria|proteina|proteinuria)\b/,'Ptn','urine'],[/^(?:leucocitos urinarios|leucocitos)\b/,'Leuco','urine'],[/^(?:celulas|celulas epiteliais)\b/,'Cels','urine'],[/^(?:ph)\b/,'pH'],[/^(?:urocultura|cultura de urina)\b/,'UC','culture']
- ];
- const getValueFromToken=(t,label)=>{
-  let rest=t.replace(new RegExp('^'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*','i'),'');
-  // LISNET frequently repeats the result in adjacent columns; the first is the measured value.
-  return firstLabValue(rest);
+ const add=(label,value,group='serum')=>{if(value)found.push({label,value,group});};
+ const getValue=(t,label)=>firstLabValue(t.replace(new RegExp('^'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*','i'),''));
+ const addPending=(t,name)=>{
+  const code=t.match(/^[A-Z0-9]+\s*-/i);
+  const cleanName=name||headerName(t);
+  const n=norm(cleanName);
+  pending.push(code?code[0].replace(/\s*-/,''):(/hemograma/.test(n)?'HGM':/t4\s*livre/.test(n)?'T4L':/\btsh\b|tireoestimulante/.test(n)?'TSH':cleanName));
  };
- for(let i=0;i<tokens.length;i++){
-  const t=tokens[i], n=norm(t);
-  if(/^aguardo\s*:/i.test(t)){const entries=t.replace(/^aguardo\s*:/i,'').split(/;|,/).map(cleanLine).filter(Boolean);for(const e of entries){const code=e.match(/^([A-Z0-9]+)\s*-/i);pending.push(code?code[1]:e.replace(/\b(?:em andamento|aguardando|pendente)\b/ig,'').trim());}continue;}
+ const aliases=[
+  [/^(?:hemoglobina|hb)\b/,'Hb','blood'],
+  [/^(?:hematocrito|ht)\b/,'Ht','blood'],
+  [/^(?:leucocitos(?: totais)?|leuco)\b/,'Leuco','blood'],
+  [/^(?:plaquetas|plaq)\b/,'Plaq','blood'],
+  [/^(?:creatinina|cr)\b/,'Cr'],[/^(?:ureia|ur|ure)\b/,'Ur'],
+  [/^(?:sodio|na)\b/,'Na'],[/^(?:potassio|k)\b/,'K'],[/^(?:cloro|cl)\b/,'Cl'],
+  [/^(?:calcio ionizavel|calcio ionizado|cai)\b/,'CaI'],[/^(?:calcio total|calcio|cat)\b/,'CaT'],
+  [/^(?:fosforo|fosfato|p)\b/,'P'],[/^(?:magnesio|mg)\b/,'Mg'],[/^(?:glicose|glicemia|glic)\b/,'Glic'],
+  [/^(?:albumina|alb)\b/,'Alb'],[/^(?:proteina c reativa|pcr)\b/,'PCR'],
+  [/^(?:aspartato aminotransferase|ast|tgo)\b/,'AST'],[/^(?:alanina aminotransferase|alt|tgp)\b/,'ALT'],
+  [/^(?:fosfatase alcalina|fa)\b/,'FA'],[/^(?:gama.?gt|ggt)\b/,'GGT'],
+  [/^(?:bilirrubina total|bt)\b/,'BT'],[/^(?:vitamina d|25.?hidroxi)\b/,'Vit D'],[/^(?:pth|paratormonio)\b/,'PTH'],
+  [/^(?:hemacias|hemacias urinarias)\b/,'Hm','urine'],[/^(?:densidade)\b/,'Dens','urine'],
+  [/^(?:proteina urinaria|proteina|proteinuria)\b/,'Ptn','urine'],
+  [/^(?:leucocitos urinarios|leucocitos)\b/,'Leuco','urine'],
+  [/^(?:celulas epiteliais|celulas)\b/,'Cels','urine'],[/^(?:ph)\b/,'pH'],
+  [/^(?:urocultura|cultura de urina)\b/,'UC','culture']
+ ];
+ for(const t of tokens){
+  const n=norm(t);
+  if(/^aguardo\s*:/i.test(t)){
+   const entries=t.replace(/^aguardo\s*:/i,'').split(/;|,/).map(cleanLine).filter(Boolean);
+   for(const e of entries)addPending(e,e);
+   continue;
+  }
   if(examHeader(t)){
-   currentExam=headerName(t); const hn=norm(currentExam);
+   currentExam=headerName(t);
+   const hn=norm(currentExam);
    gaso=/gasometria|\bgasov\b|\bgasoa\b|\bgas\b/.test(hn);
-   coag=/coagul|\btp\b|\ttp\b|\bttpa\b|protrombina/.test(hn);
+   pcContext=/relacao.*proteina.*creatinina|proteina.*creatinina.*urinaria|\brpc\b|relacao p\/c/.test(hn);
+   urineContext=!pcContext&&(/parcial de urina|urina tipo|sumario de urina|\bpu\b|eas/.test(hn));
+   cultureContext=/urocultura|cultura de urina/.test(hn);
+   coag=/coagul|\btp\b|\bttpa\b|protrombina/.test(hn);
+   tempoCount=0;
    if(/em andamento|aguardo|pendente/.test(n)){
- const code=t.match(/^[A-Z0-9]+\s*-/i);
- pending.push(code?code[0].replace(/\s*-/,''):currentExam);
- currentExam='';gaso=false;coag=false;
-}
+    addPending(t,currentExam);
+    currentExam='';gaso=false;coag=false;urineContext=false;pcContext=false;cultureContext=false;
+   }
    continue;
   }
   if(/\b(?:em andamento|aguardando|pendente|nao realizado)\b/i.test(t)){
-   const name=currentExam||t.replace(/\b(?:em andamento|aguardando|pendente|nao realizado)\b/ig,'').trim();
-   if(name){
- const p=norm(name);
- pending.push(/hemograma/.test(p)?'HGM':/t4 livre/.test(p)?'T4L':/tsh/.test(p)?'TSH':name);
-}currentExam='';gaso=false;coag=false;continue;
+   addPending(t,currentExam||t.replace(/\b(?:em andamento|aguardando|pendente|nao realizado)\b/ig,'').trim());
+   currentExam='';gaso=false;coag=false;urineContext=false;pcContext=false;cultureContext=false;continue;
   }
   if(/assinatura automatica|valor de referencia|intervalo de referencia|material|metodo|liberado em|coletado em/i.test(n))continue;
   if(gaso){
    const gm=[[/^ph\b/,'pH'],[/^pco2\b/,'pCO2'],[/^po2\b/,'pO2'],[/^hco3\b|^bicarbonato/,'HCO3'],[/^tco2\b/,'TCO2'],[/^be\b|^excesso de base/,'BE'],[/^so2\b|^saturacao/,'SatO2'],[/^lactato/,'Lact']];
-   const hit=gm.find(([re])=>re.test(n));if(hit){add(hit[1],getValueFromToken(t,t.match(/^\S+/)?.[0]||''),'gaso');continue;}
+   const hit=gm.find(([re])=>re.test(n));
+   if(hit){add(hit[1],getValue(t,t.match(/^\S+/)?.[0]||''),'gaso');continue;}
   }
   if(/^tempo\b/.test(n)){coag=true;tempoCount++;add(tempoCount===1?'TP':'TTPa',firstLabValue(t.replace(/^tempo\s*/i,'')),'coag');continue;}
   if(/^atividade\b/.test(n)){coag=true;add('Ativ',firstLabValue(t.replace(/^atividade\s*/i,'')),'coag');continue;}
@@ -331,26 +357,80 @@ function formatLabs(){
    if(/^inr\b/.test(n)){add('INR',firstLabValue(t.replace(/^inr\s*/i,'')),'coag');continue;}
    if(/^relacao paciente\/controle|^relacao\b/.test(n)){add('Relação',firstLabValue(t.replace(/^relacao(?: paciente\/controle)?\s*/i,'')),'coag');continue;}
   }
-  const alias=aliases.find(([re])=>re.test(n));
-  if(alias){const label=alias[1], rawLabel=t.match(/^\S+/)?.[0]||'';let value=getValueFromToken(t,rawLabel);
-   if(label==='pH' && gaso){add(label,value,'gaso');continue;}
-   add(label,value,alias[2]||(/\b(?:urina|urinario|urinaria)\b/i.test(t)?'urine':'serum'));continue;
+  const diff=[
+   [/^(?:neutrofilos?|segmentados?|seg)\b/,'Seg'],
+   [/^(?:linfocitos?|linf)\b/,'Linf'],
+   [/^(?:monocitos?|mono)\b/,'Mono'],
+   [/^(?:eosinofilos?|eos)\b/,'Eos'],
+   [/^(?:basofilos?|baso)\b/,'Baso'],
+   [/^(?:bastonetes?|bast)\b/,'Bast']
+  ].find(([re])=>re.test(n));
+  if(diff){const v=firstLabValue(t.replace(/^\S+\s*/,'')).replace(/\s*%/,'');if(v)differential.push(diff[1]+' '+v);continue;}
+  if(pcContext&&/^(?:proteina urinaria|proteina|proteinuria)\b/.test(n)){
+   pcProtein=firstLabValue(t.replace(/^\S+\s*/,''));
+   continue;
   }
-  if(/^resultado\b/i.test(t)&&currentExam){const val=firstLabValue(t);if(val){const ex=norm(currentExam);const map=[[/creatinina/,'Cr'],[/ureia/,'Ur'],[/sodio/,'Na'],[/potassio/,'K'],[/cloro/,'Cl'],[/fosforo/,'P'],[/magnesio/,'Mg'],[/glicose/,'Glic'],[/hemoglobina/,'Hb'],[/hematocrito/,'Ht'],[/plaquetas/,'Plaq'],[/leucocitos/,'Leuco'],[/calcio ion/,'CaI'],[/calcio/,'CaT']].find(([re])=>re.test(ex));if(map)add(map[1],val);else unknown.push(currentExam+': '+t);}continue;}
-  if(/\b(?:cultura|antibiograma|sensivel|resistente|nao detectavel|negativo|positivo)\b/i.test(t)){unknown.push(t);continue;}
-  // Preserve unclassified numeric/result-bearing tokens; never silently discard a possible exam.
-  if(/[-+]?\d+(?:[.,]\d+)?|negativo|positivo|ausente|reagente|nao detectavel/i.test(t) && !/\b(?:mmhg|segs?|assinatura|controle)\b/i.test(t))unknown.push(t);
+  if(pcContext&&/^(?:creatinina urinaria|creatinina)\b/.test(n)){
+   pcCreat=firstLabValue(t.replace(/^\S+\s*/,''));
+   continue;
+  }
+  if(cultureContext&&/^resultado\b/.test(n)){
+   const v=firstLabValue(t);
+   if(v)add('UC',/^negativ/i.test(v)?'NEG':/^positiv/i.test(v)?'POS':v,'culture');
+   continue;
+  }
+  if(/^resultado\b/i.test(t)&&currentExam){
+   const val=firstLabValue(t);
+   if(val){
+    const ex=norm(currentExam);
+    if(/urocultura|cultura/.test(ex))add('UC',val,'culture');
+    else{
+     const map=[[/creatinina/,'Cr'],[/ureia/,'Ur'],[/sodio/,'Na'],[/potassio/,'K'],[/cloro/,'Cl'],[/fosforo/,'P'],[/magnesio/,'Mg'],[/glicose/,'Glic'],[/hemoglobina/,'Hb'],[/hematocrito/,'Ht'],[/plaquetas/,'Plaq'],[/leucocitos/,'Leuco'],[/calcio ion/,'CaI'],[/calcio/,'CaT']].find(([re])=>re.test(ex));
+     if(map)add(map[1],val);else unknown.push(currentExam+': '+t);
+    }
+   }
+   continue;
+  }
+  const alias=aliases.find(([re,label,group])=>{
+   if(!re.test(n))return false;
+   if(label==='Leuco')return urineContext?(group==='urine'):group!=='urine';
+   if(label==='pH')return true;
+   return true;
+  });
+  if(alias){
+   const label=alias[1], rawLabel=t.match(/^\S+/)?.[0]||'';
+   let value=getValue(t,rawLabel);
+   if(label==='pH'&&gaso){add(label,value,'gaso');continue;}
+   let group=alias[2]||'serum';
+   if(label==='pH'&&urineContext)group='urine';
+   if(label==='Leuco'&&urineContext)group='urine';
+   if(group==='urine'&&!urineContext&&label==='Leuco')group='blood';
+   add(label,value,group);continue;
+  }
+  if(cultureContext&&/\b(?:negativo|negativa|positivo|positiva|nao detectavel)\b/i.test(t)){add('UC',/^negativ/i.test(firstLabValue(t))?'NEG':/^positiv/i.test(firstLabValue(t))?'POS':firstLabValue(t),'culture');continue;}
+  if(/\b(?:cultura|antibiograma|sensivel|resistente)\b/i.test(t)){unknown.push(t);continue;}
+  if(/[-+]?\d+(?:[.,]\d+)?|negativo|positivo|ausente|reagente|nao detectavel/i.test(t)&&!/\b(?:mmhg|segs?|assinatura|controle)\b/i.test(t))unknown.push(t);
  }
- // Consolidate CBC, serum, gasometry, coagulation and urine without dropping repeated exams.
  const output=[];
- const vals=(group)=>found.filter(x=>x.group===group);
- const blood=vals('blood');if(blood.length)output.push(blood.map(x=>x.label+' '+x.value).join(' | '));
+ const vals=group=>found.filter(x=>x.group===group);
+ const blood=vals('blood');
+ if(blood.length){
+  const b=blood.map(x=>x.label==='Leuco'&&differential.length?x.label+' '+x.value+' ('+differential.join('; ')+')':x.label+' '+x.value);
+  output.push(b.join(' | '));
+ }else if(differential.length)output.push('Leuco ('+differential.join('; ')+')');
  const serum=found.filter(x=>!['blood','urine','gaso','coag','culture'].includes(x.group));
  if(serum.length)output.push(serum.map(x=>x.label+' '+x.value).join(' | '));
  const gas=vals('gaso');if(gas.length)output.push('Gaso '+gas.map(x=>x.label+' '+x.value).join('; '));
  const co=vals('coag');if(co.length)output.push(co.map(x=>x.label+' '+x.value).join('; '));
  const urine=vals('urine');if(urine.length)output.push('PU '+urine.map(x=>x.label+' '+x.value).join('; '));
  const cultures=vals('culture');if(cultures.length)output.push(cultures.map(x=>x.label+' '+x.value).join('; '));
+ if(pcProtein!==''&&pcCreat!==''){
+  const pText=pcProtein.match(/[-+]?\d+(?:[.,]\d+)?/)?.[0]||pcProtein;
+  const cText=pcCreat.match(/[-+]?\d+(?:[.,]\d+)?/)?.[0]||pcCreat;
+  const p=Number(pText.replace(',','.')),c=Number(cText.replace(',','.'));
+  const ratio=Number.isFinite(p)&&Number.isFinite(c)&&c!==0?'='+fmt(p/c,2):'';
+  output.push('P/C='+pText+'/'+cText+ratio);
+ }
  if(unknown.length)output.push(...unknown);
  if(pending.length)output.push('AGUARDO: '+[...new Set(pending)].join('; '));
  $('labOutput').textContent=output.length?output.join(' | '):'Não foi possível identificar resultados automaticamente. Texto original preservado para conferência:\n'+raw;
