@@ -312,7 +312,10 @@ function formatLabs(){
   }
   if(/\b(?:em andamento|aguardando|pendente|nao realizado)\b/i.test(t)){
    const name=currentExam||t.replace(/\b(?:em andamento|aguardando|pendente|nao realizado)\b/ig,'').trim();
-   if(name)pending.push(name);currentExam='';gaso=false;coag=false;continue;
+   if(name){
+ const p=norm(name);
+ pending.push(/hemograma/.test(p)?'HGM':/t4 livre/.test(p)?'T4L':/tsh/.test(p)?'TSH':name);
+}currentExam='';gaso=false;coag=false;continue;
   }
   if(/assinatura automatica|valor de referencia|intervalo de referencia|material|metodo|liberado em|coletado em/i.test(n))continue;
   if(gaso){
