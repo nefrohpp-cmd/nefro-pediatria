@@ -303,7 +303,6 @@ function formatLabs(){
    currentExam=headerName(t); const hn=norm(currentExam);
    gaso=/gasometria|\bgasov\b|\bgasoa\b|\bgas\b/.test(hn);
    coag=/coagul|\btp\b|\ttp\b|\bttpa\b|protrombina/.test(hn);
-   tempoCount=0;
    if(/em andamento|aguardo|pendente/.test(n)){pending.push(currentExam);currentExam='';gaso=false;coag=false;}
    continue;
   }
