@@ -278,7 +278,8 @@ function firstLabValue(s){
  return t?t[0]:'';
 }
 function examHeader(token){
- return /\b(?:PAD|PA2|DB|ASSINADO|EM ANDAMENTO|AGUARDO)\b/i.test(token) && /\s-\s/.test(token);
+ // Aceita cabeçalhos LISNET com status e cabeçalhos simples do teste manual (ex.: CRSA - CREATININA).
+ return /\s-\s/.test(token) && ( /\b(?:PAD|PA2|DB|ASSINADO|EM ANDAMENTO|AGUARDO)\b/i.test(token) || /^[A-Z0-9]{1,8}\s*-\s*[A-ZÀ-Ú]/i.test(token) );
 }
 function headerName(token){
  return cleanLine(token.split(/\s+(?:PAD|PA2|DB|ASSINADO|EM ANDAMENTO|AGUARDO)\b/i)[0]).replace(/^[A-Z0-9]+\s*-\s*/i,'').trim();
@@ -287,7 +288,7 @@ function formatLabs(){
  const raw=$('labInput').value;
  if(!raw.trim()){$('labOutput').textContent='Cole os exames antes de formatar.';return;}
  const tokens=splitLabTokens(raw), found=[], pending=[], unknown=[], differential=[];
- let currentExam='', gaso=false, coag=false, urineContext=false, pcContext=false, cultureContext=false, tempoCount=0, pcProtein='', pcCreat='';
+ let currentExam='', gaso=false, coag=false, urineContext=false, pcContext=false, cultureContext=false, bloodContext=false, tempoCount=0, pcProtein='', pcCreat='';
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const add=(label,value,group='serum')=>{if(value)found.push({label,value,group});};
  const getValue=(t,label)=>firstLabValue(t.replace(new RegExp('^'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*','i'),''));
@@ -330,17 +331,18 @@ function formatLabs(){
    pcContext=/relacao.*proteina.*creatinina|proteina.*creatinina.*urinaria|\brpc\b|relacao p\/c/.test(hn);
    urineContext=!pcContext&&(/parcial de urina|urina tipo|sumario de urina|\bpu\b|eas/.test(hn));
    cultureContext=/urocultura|cultura de urina/.test(hn);
+   bloodContext=/hemograma|\bhgm\b/.test(hn);
    coag=/coagul|\btp\b|\bttpa\b|protrombina/.test(hn);
    tempoCount=0;
    if(/em andamento|aguardo|pendente/.test(n)){
     addPending(t,currentExam);
-    currentExam='';gaso=false;coag=false;urineContext=false;pcContext=false;cultureContext=false;
+    currentExam='';gaso=false;coag=false;urineContext=false;pcContext=false;cultureContext=false;bloodContext=false;
    }
    continue;
   }
   if(/\b(?:em andamento|aguardando|pendente|nao realizado)\b/i.test(t)){
    addPending(t,currentExam||t.replace(/\b(?:em andamento|aguardando|pendente|nao realizado)\b/ig,'').trim());
-   currentExam='';gaso=false;coag=false;urineContext=false;pcContext=false;cultureContext=false;continue;
+   currentExam='';gaso=false;coag=false;urineContext=false;pcContext=false;cultureContext=false;bloodContext=false;continue;
   }
   if(/assinatura automatica|valor de referencia|intervalo de referencia|material|metodo|liberado em|coletado em/i.test(n))continue;
   if(gaso){
@@ -365,7 +367,7 @@ function formatLabs(){
    [/^(?:basofilos?|baso)\b/,'Baso'],
    [/^(?:bastonetes?|bast)\b/,'Bast']
   ].find(([re])=>re.test(n));
-  if(diff){const v=firstLabValue(t.replace(/^\S+\s*/,'')).replace(/\s*%/,'');if(v)differential.push(diff[1]+' '+v);continue;}
+  if(diff&&bloodContext){const v=firstLabValue(t.replace(/^\S+\s*/,'')).replace(/\s*%/,'');if(v)differential.push(diff[1]+' '+v);continue;}
   if(pcContext&&/^(?:proteina urinaria|proteina|proteinuria)\b/.test(n)){
    pcProtein=firstLabValue(t.replace(/^\S+\s*/,''));
    continue;
