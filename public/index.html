@@ -261,7 +261,7 @@ renderFluid();
 
 // Formatador LISNET: aceita texto em uma linha com |, tabelas e quebras de linha.
 // Mantém os trechos não reconhecidos para revisão, evitando descarte silencioso.
-  function cleanLine(s){
+function cleanLine(s){
  return String(s||'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
 }
 function splitLabTokens(raw){
