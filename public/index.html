@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c52">
+<title>Nefro Pediatria | Ferramentas clínicas</title>
+<style>
+:root{--navy:#123c52;--blue:#247da0;--teal:#168879;--bg:#f3f7f9;--card:#fff;--ink:#18313d;--muted:#647985;--line:#dce6eb;--soft:#eaf3f6;--danger:#a53d3d;--shadow:0 8px 28px rgba(18,60,82,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:248px 1fr}.sidebar{background:var(--navy);color:white;padding:24px 16px;display:flex;flex-direction:column;gap:22px}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.brand-mark{width:40px;height:40px;border-radius:13px;background:#d7f0eb;color:#126b68;display:grid;place-items:center;font-weight:900;font-size:20px}.brand strong{display:block;font-size:16px;letter-spacing:.2px}.brand small{color:#b7d1db}.nav-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#91b5c3;padding:0 10px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#d6e6eb;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:11px;align-items:center}.nav button:hover,.nav button.active{background:#24556a;color:#fff}.nav .ico{width:22px;text-align:center;font-size:17px}.side-note{margin-top:auto;padding:12px;color:#b7d1db;font-size:11px;border-top:1px solid #376174}.main{min-width:0}.topbar{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5}.topbar small{color:var(--muted)}.top-actions{display:flex;gap:8px}.content{max-width:1180px;margin:0 auto;padding:30px 32px 56px}.page-title{margin:0 0 6px;font-size:26px;letter-spacing:-.6px}.sub{color:var(--muted);margin:0 0 24px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-6{grid-column:span 6}.col-4{grid-column:span 4}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);min-width:0}.card h2{font-size:17px;margin:0 0 5px}.card p.hint{margin:0 0 16px;color:var(--muted);font-size:13px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;text-align:left;box-shadow:var(--shadow);transition:.15s}.tile:hover{transform:translateY(-2px);border-color:#9fc5d1}.tile .tile-icon{font-size:23px;margin-bottom:10px}.tile strong{display:block}.tile small{color:var(--muted)}.field{display:grid;gap:6px;margin:0 0 14px}.field label{font-size:12px;font-weight:700;color:#425b67}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd9df;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #247da018}.field textarea{min-height:170px;resize:vertical}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>.field{flex:1;min-width:145px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 13px;font-weight:650}.btn:hover{background:#f4f8fa}.btn.primary{background:var(--navy);color:white;border-color:var(--navy)}.btn.teal{background:var(--teal);color:white;border-color:var(--teal)}.btn.danger{color:var(--danger)}.btn.small{padding:6px 9px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{background:#edf6f7;border:1px solid #d2e8e7;border-radius:12px;padding:16px;margin-top:14px}.result .value{font-size:27px;font-weight:800;color:#126b68;letter-spacing:-.5px}.result .caption{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#54727b;font-weight:700}.notice{padding:11px 13px;border-radius:9px;background:#fff7e8;border:1px solid #f0dfb9;color:#77551a;font-size:12px;margin:12px 0}.info{padding:11px 13px;border-radius:9px;background:#eef5fa;border:1px solid #d7e7f0;color:#355d70;font-size:12px;margin:12px 0}.success{color:#167b61;font-size:13px}.muted{color:var(--muted)}.hidden{display:none!important}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.output{min-height:100px;background:#f8fafb;border:1px solid var(--line);border-radius:10px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.metric{background:#f5f8fa;border-radius:10px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:18px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-head h2{margin:0}.tag{display:inline-block;border-radius:20px;background:#e9f3f5;color:#2b6477;padding:4px 9px;font-size:11px;font-weight:700}.footer{color:var(--muted);font-size:11px;margin-top:28px}.mobile-menu{display:none}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.sidebar{position:sticky;top:0;z-index:10;padding:10px 12px;gap:8px}.brand{padding:2px 6px}.brand-mark{width:34px;height:34px}.nav-label,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px 10px;font-size:12px}.nav .ico{width:auto}.topbar{display:none}.content{padding:22px 15px 40px}.tiles{grid-template-columns:repeat(2,1fr)}.col-8,.col-6,.col-4{grid-column:span 12}.metric-row{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.tiles{grid-template-columns:1fr 1fr;gap:9px}.tile{padding:13px}.card{padding:15px}.page-title{font-size:22px}.metric-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">N+</div><div><strong>Nefro Pediatria</strong><small>Ferramentas clínicas</small></div></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="home"><span class="ico">⌂</span> Início</button>
+    <button data-page="labs"><span class="ico">▤</span> Exames</button>
+    <button data-page="gfr"><span class="ico">◉</span> TFGe</button>
+    <button data-page="sc"><span class="ico">▦</span> Superfície corporal</button>
+    <button data-page="fluid"><span class="ico">◌</span> Balanço hídrico</button>
+    <button data-page="convert"><span class="ico">⇄</span> Conversões</button>
+    <button data-page="dose"><span class="ico">＋</span> Doses e diurese</button>
+  </nav>
+  <div class="side-note">Ferramenta de apoio. Confira os dados, unidades e equações antes de utilizar resultados na decisão clínica.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div><strong id="topTitle">Início</strong><br><small>Assistente de nefrologia pediátrica</small></div><div class="top-actions"><span class="tag">Processamento local</span></div></header>
+<div class="content">
+<section id="page-home" class="page">
+  <h1 class="page-title">Bom trabalho!</h1><p class="sub">Ferramentas rápidas para a rotina da nefrologia pediátrica.</p>
+  <div class="tiles">
+    <button class="tile" data-go="labs"><div class="tile-icon">🧪</div><strong>Padronizar exames</strong><small>Organize resultados da Lisnet em uma linha</small></button>
+    <button class="tile" data-go="gfr"><div class="tile-icon">🩺</div><strong>Calcular TFGe</strong><small>Schwartz bedside e CKiD U25</small></button>
+    <button class="tile" data-go="sc"><div class="tile-icon">📐</div><strong>Superfície corporal</strong><small>Fórmula de Costeff por peso</small></button>
+    <button class="tile" data-go="fluid"><div class="tile-icon">💧</div><strong>Balanço hídrico</strong><small>Turnos, 24 horas e período livre</small></button>
+    <button class="tile" data-go="convert"><div class="tile-icon">⇄</div><strong>Conversor de unidades</strong><small>Conversões laboratoriais frequentes</small></button>
+    <button class="tile" data-go="dose"><div class="tile-icon">💊</div><strong>Doses e diurese</strong><small>mg/kg/dia, mL/dose e mL/kg/h</small></button>
+  </div>
+  <div class="info" style="margin-top:18px">Os cálculos são executados neste navegador. Esta versão não envia dados a um servidor nem exige identificação do paciente. Evite inserir dados identificáveis em dispositivos compartilhados.</div>
+</section>
+
+<section id="page-labs" class="page hidden">
+  <h1 class="page-title">Padronização de exames</h1><p class="sub">Cole o texto copiado da Lisnet. Confira o resultado antes de copiar para o prontuário.</p>
+  <div class="card">
+    <div class="field"><label for="labInput">Texto dos exames</label><textarea id="labInput" placeholder="Cole aqui os exames laboratoriais..."></textarea></div>
+    <div class="actions"><button class="btn primary" id="formatLabs">Formatar exames</button><button class="btn" id="clearLabs">Limpar</button></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="section-head"><h2>Resultado</h2><span class="tag">Revisão obrigatória</span></div>
+    <div id="labOutput" class="output">O resultado formatado aparecerá aqui.</div>
+    <div class="actions"><button class="btn teal" id="copyLabs">Copiar resultado</button></div>
+    <div class="notice">O formatador usa regras locais e heurísticas de leitura de texto. Resultados não reconhecidos são preservados no campo de saída sempre que possível. Revise valores, unidades, diferenciais e exames pendentes; não utilize sem conferência.</div>
+  </div>
+</section>
+
+<section id="page-gfr" class="page hidden">
+  <h1 class="page-title">Taxa de filtração glomerular estimada</h1><p class="sub">Schwartz bedside (2009) e CKiD U25 por creatinina, cistatina C ou ambos.</p>
+  <div class="grid">
+    <div class="card col-6">
+      <h2>Dados do paciente</h2><p class="hint">Use idade em anos decimais quando necessário (ex.: 2,5).</p>
+      <div class="row">
+        <div class="field"><label for="gAge">Idade (anos)</label><input id="gAge" type="number" min="0" max="25" step="0.01" placeholder="Ex.: 5"></div>
+        <div class="field"><label for="gSex">Sexo da equação</label><select id="gSex"><option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="gHeight">Altura (cm)</label><input id="gHeight" type="number" min="1" step="0.1" placeholder="Ex.: 105"></div>
+        <div class="field"><label for="gCr">Creatinina</label><input id="gCr" type="number" min="0" step="0.001" placeholder="Ex.: 0,45"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="gCrUnit">Unidade da creatinina</label><select id="gCrUnit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select></div>
+        <div class="field"><label for="gCys">Cistatina C (mg/L)</label><input id="gCys" type="number" min="0" step="0.001" placeholder="Opcional"></div>
+      </div>
+      <button class="btn primary" id="calcGfr">Calcular TFGe</button>
+    </div>
+    <div class="card col-6">
+      <h2>Resultados</h2><p class="hint">Unidade: mL/min/1,73 m².</p>
+      <div id="gfrResults"><p class="muted">Preencha os dados e selecione calcular.</p></div>
+      <div class="notice">CKiD U25: indicado para 1 a 25 anos. Schwartz bedside: equação de 2009, usualmente aplicada de 1 a 16 anos. A estimativa não substitui avaliação clínica ou medida direta da TFG.</div>
+    </div>
+  </div>
+</section>
+
+<section id="page-sc" class="page hidden">
+  <h1 class="page-title">Superfície corporal</h1><p class="sub">Fórmula de Costeff, utilizando somente o peso.</p>
+  <div class="card" style="max-width:560px">
+    <div class="field"><label for="scWeight">Peso (kg)</label><input id="scWeight" type="number" min="0.01" step="0.001" placeholder="Ex.: 5,775"></div>
+    <button class="btn primary" id="calcSc">Calcular superfície corporal</button>
+    <div id="scResult"></div>
+    <div class="info">Costeff: SC (m²) = [4 × peso (kg) + 7] / [peso (kg) + 90]. Confirme se essa fórmula é a apropriada para a finalidade clínica desejada.</div>
+  </div>
+</section>
+
+<section id="page-fluid" class="page hidden">
+  <h1 class="page-title">Balanço hídrico</h1><p class="sub">Registre entradas e saídas por horário; filtre por turno ou período personalizado.</p>
+  <div class="grid">
+    <div class="card col-4">
+      <h2>Novo registro</h2>
+      <div class="field"><label for="fTime">Data e hora</label><input id="fTime" type="datetime-local"></div>
+      <div class="field"><label for="fType">Tipo</label><select id="fType"><option value="in">Entrada</option><option value="out">Saída</option></select></div>
+      <div class="field"><label for="fCategory">Categoria</label><select id="fCategory"><option>Dieta / via oral</option><option>Hidratação venosa</option><option>Medicações / diluições</option><option>Hemoderivados</option><option>Diurese</option><option>Dreno</option><option>Vômitos / perdas</option><option>Ultrafiltração DP</option><option>Outras perdas</option></select></div>
+      <div class="field"><label for="fVolume">Volume (mL)</label><input id="fVolume" type="number" min="0" step="0.1" placeholder="0"></div>
+      <div class="field"><label for="fNote">Observação (opcional)</label><input id="fNote" placeholder="Ex.: SNE, bolsa 1"></div>
+      <button class="btn primary" id="addFluid">Adicionar registro</button>
+      <button class="btn danger small" id="clearFluid" style="margin-top:8px">Apagar todos os registros</button>
+    </div>
+    <div class="card col-8">
+      <div class="section-head"><h2>Resumo do período</h2><span class="tag">Dados locais</span></div>
+      <div class="row">
+        <div class="field"><label for="fPreset">Período</label><select id="fPreset"><option value="6">Últimas 6 horas</option><option value="12">Últimas 12 horas</option><option value="24" selected>Últimas 24 horas</option><option value="custom">Personalizado</option><option value="all">Todos os registros</option></select></div>
+        <div class="field"><label for="fWeight">Peso (kg)</label><input id="fWeight" type="number" min="0.01" step="0.001" placeholder="Opcional"></div>
+      </div>
+      <div class="row hidden" id="customDates"><div class="field"><label for="fStart">Início</label><input id="fStart" type="datetime-local"></div><div class="field"><label for="fEnd">Fim</label><input id="fEnd" type="datetime-local"></div></div>
+      <div id="fluidSummary" class="metric-row"></div>
+      <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Data/hora</th><th>Tipo</th><th>Categoria</th><th>mL</th><th></th></tr></thead><tbody id="fluidRows"><tr><td colspan="5" class="muted">Nenhum registro.</td></tr></tbody></table></div>
+      <div class="notice">A ultrafiltração da DP é contabilizada como saída. Confirme o método de registro adotado no serviço para evitar dupla contagem.</div>
+    </div>
+  </div>
+</section>
+
+<section id="page-convert" class="page hidden">
+  <h1 class="page-title">Conversor de unidades</h1><p class="sub">Conversões frequentes de exames laboratoriais. Selecione a grandeza e informe o valor.</p>
+  <div class="card" style="max-width:650px">
+    <div class="field"><label for="cType">Grandeza</label><select id="cType"><option value="creat">Creatinina</option><option value="urea">Ureia</option><option value="glucose">Glicose</option><option value="calcium">Cálcio</option><option value="phos">Fósforo</option><option value="albumin">Albumina</option><option value="bilirubin">Bilirrubina</option><option value="volume">Volume</option><option value="weight">Peso</option></select></div>
+    <div class="row"><div class="field"><label for="cValue">Valor</label><input id="cValue" type="number" step="any" placeholder="Digite o valor"></div><div class="field"><label for="cDirection">Converter de</label><select id="cDirection"><option value="0">Primeira unidade</option><option value="1">Segunda unidade</option></select></div></div>
+    <button class="btn primary" id="convert">Converter</button>
+    <div id="cResult"></div>
+    <div class="info">Os fatores são fixos e apresentados junto ao resultado. Confirme a unidade original no laudo antes de usar.</div>
+  </div>
+</section>
+
+<section id="page-dose" class="page hidden">
+  <h1 class="page-title">Doses e diurese</h1><p class="sub">Cálculos auxiliares. Confira apresentação, concentração, frequência e prescrição.</p>
+  <div class="grid">
+    <div class="card col-6">
+      <h2>Calculadora de dose</h2>
+      <div class="field"><label for="dWeight">Peso (kg)</label><input id="dWeight" type="number" min="0.01" step="0.001"></div>
+      <div class="row"><div class="field"><label for="dDose">Dose prescrita (mg/kg/dia)</label><input id="dDose" type="number" min="0" step="any"></div><div class="field"><label for="dFreq">Doses por dia</label><input id="dFreq" type="number" min="1" step="1" value="2"></div></div>
+      <div class="field"><label for="dConc">Concentração (mg/mL)</label><input id="dConc" type="number" min="0" step="any"></div>
+      <button class="btn primary" id="calcDose">Calcular dose</button><div id="doseResult"></div>
+    </div>
+    <div class="card col-6">
+      <h2>Diurese</h2>
+      <div class="field"><label for="uVolume">Volume urinário (mL)</label><input id="uVolume" type="number" min="0" step="any"></div>
+      <div class="row"><div class="field"><label for="uWeight">Peso (kg)</label><input id="uWeight" type="number" min="0.01" step="any"></div><div class="field"><label for="uHours">Período (horas)</label><input id="uHours" type="number" min="0.01" step="any"></div></div>
+      <button class="btn primary" id="calcUrine">Calcular diurese</button><div id="urineResult"></div>
+    </div>
+    <div class="card col-12">
+      <h2>Relação proteína/creatinina urinária</h2>
+      <p class="hint">Informe proteína e creatinina urinárias na mesma unidade de concentração.</p>
+      <div class="row"><div class="field"><label for="pcProtein">Proteína urinária</label><input id="pcProtein" type="number" min="0" step="any"></div><div class="field"><label for="pcCreat">Creatinina urinária</label><input id="pcCreat" type="number" min="0.0001" step="any"></div></div>
+      <button class="btn primary" id="calcPc">Calcular relação P/C</button><div id="pcResult"></div>
+    </div>
+  </div>
+</section>
+<div class="footer">Nefro Pediatria · Versão inicial 1.0 · Processamento local · Não substitui avaliação clínica, protocolos institucionais ou validação laboratorial.</div>
+</div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=id=>{const v=$(id).value.trim().replace(',','.');return v===''?NaN:Number(v)};
+const safe=(n)=>Number.isFinite(n)&&n>0;
+const pageNames={home:'Início',labs:'Exames laboratoriais',gfr:'TFGe',sc:'Superfície corporal',fluid:'Balanço hídrico',convert:'Conversões',dose:'Doses e diurese'};
+function showPage(name){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('topTitle').textContent=pageNames[name];window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+
+function resultBox(items){return '<div class="result">'+items.map(x=>`<div style="margin:4px 0"><span class="caption">${x[0]}</span><div class="value">${x[1]}</div></div>`).join('')+'</div>'}
+$('calcSc').onclick=()=>{const w=num('scWeight');$('scResult').innerHTML=safe(w)?resultBox([['Superfície corporal — Costeff',fmt((4*w+7)/(w+90),3)+' m²']]):'<div class="notice">Informe um peso válido em kg.</div>'};
+
+function calcGfr(){
+ const age=num('gAge'), sex=$('gSex').value, h=num('gHeight'), crRaw=num('gCr'), cys=num('gCys');
+ const crUnit=$('gCrUnit').value; const cr=Number.isFinite(crRaw)?(crUnit==='umol'?crRaw/88.4:crRaw):NaN;
+ if(!Number.isFinite(age)||age<1||age>25||!sex){$('gfrResults').innerHTML='<div class="notice">Informe idade entre 1 e 25 anos e selecione o sexo.</div>';return;}
+ if((!safe(cr))&&(!safe(cys))){$('gfrResults').innerHTML='<div class="notice">Informe creatinina e/ou cistatina C válidas.</div>';return;}
+ const out=[];
+ let gfrCrVal=NaN, gfrCysVal=NaN;
+ if(safe(cr) && safe(h)){
+   if(age<=16){gfrCrVal=.413*h/cr;out.push(['Schwartz bedside (2009)',fmt(gfrCrVal,1)+' mL/min/1,73 m²']);}
+   let k;
+   if(age<12) k=(sex==='F'?36.1:39.0)*Math.pow(1.008,age-12);
+   else if(age<18) k=(sex==='F'?36.1*Math.pow(1.023,age-12):39.0*Math.pow(1.045,age-12));
+   else k=sex==='F'?41.4:50.8;
+   gfrCrVal=k*(h/100)/cr;
+   out.push(['CKiD U25 — creatinina',fmt(gfrCrVal,1)+' mL/min/1,73 m²']);
+ } else if(safe(cr) && !safe(h)) {
+   out.push(['Creatinina', 'Informe a altura em cm para calcular CKiD U25 e Schwartz']);
+ }
+ if(safe(cys)){
+   let k;
+   if(sex==='F'){
+     if(age<12) k=79.9*Math.pow(1.004,age-12);
+     else if(age<18) k=79.9*Math.pow(.974,age-12);
+     else k=68.3;
+   }else{
+     if(age<15) k=87.2*Math.pow(1.011,age-15);
+     else if(age<18) k=87.2*Math.pow(.960,age-15);
+     else k=77.1;
+   }
+   gfrCysVal=k/cys;
+   out.push(['CKiD U25 — cistatina C',fmt(gfrCysVal,1)+' mL/min/1,73 m²']);
+ }
+ if(Number.isFinite(gfrCrVal)&&Number.isFinite(gfrCysVal)){
+   out.push(['CKiD U25 — combinado (média)',fmt((gfrCrVal+gfrCysVal)/2,1)+' mL/min/1,73 m²']);
+ }
+ $('gfrResults').innerHTML=resultBox(out);
+ if(age>=18) $('gfrResults').innerHTML+='<div class="info">Para 18–25 anos, o NIDDK recomenda considerar também a comparação com equações adultas, conforme contexto clínico.</div>';
+ if(age>16 && safe(cr)) $('gfrResults').innerHTML+='<div class="notice">Schwartz bedside não foi calculado: a faixa usual desta equação é 1–16 anos.</div>';
+}
+$('calcGfr').onclick=calcGfr;
+
+const conversion={
+ creat:{a:'mg/dL',b:'µmol/L',f:88.4,label:'Creatinina'},
+ urea:{a:'mg/dL',b:'mmol/L',f:0.1665,label:'Ureia'},
+ glucose:{a:'mg/dL',b:'mmol/L',f:0.05551,label:'Glicose'},
+ calcium:{a:'mg/dL',b:'mmol/L',f:0.2495,label:'Cálcio'},
+ phos:{a:'mg/dL',b:'mmol/L',f:0.3229,label:'Fósforo (como P)'},
+ albumin:{a:'g/dL',b:'g/L',f:10,label:'Albumina'},
+ bilirubin:{a:'mg/dL',b:'µmol/L',f:17.1,label:'Bilirrubina'},
+ volume:{a:'mL',b:'L',f:0.001,label:'Volume'},
+ weight:{a:'kg',b:'g',f:1000,label:'Peso'}
+};
+function updateConv(){const c=conversion[$('cType').value];$('cDirection').options[0].text=c.a;$('cDirection').options[1].text=c.b;$('cResult').innerHTML='';}
+$('cType').onchange=updateConv;updateConv();
+$('convert').onclick=()=>{const v=num('cValue'),c=conversion[$('cType').value],dir=$('cDirection').value;if(!Number.isFinite(v)){$('cResult').innerHTML='<div class="notice">Informe um valor válido.</div>';return;}const ans=dir==='0'?v*c.f:v/c.f;const from=dir==='0'?c.a:c.b,to=dir==='0'?c.b:c.a;$('cResult').innerHTML=resultBox([['Resultado convertido',fmt(ans,4)+' '+to]])+`<p class="muted" style="font-size:12px">Conversão: ${fmt(v,4)} ${from} ${dir==='0'?'×':'÷'} ${c.f}.</p>`};
+
+$('calcDose').onclick=()=>{const w=num('dWeight'),dose=num('dDose'),freq=num('dFreq'),conc=num('dConc');if(!safe(w)||!safe(dose)||!safe(freq)||!safe(conc)){$('doseResult').innerHTML='<div class="notice">Preencha peso, dose, frequência e concentração com valores válidos.</div>';return;}const day=dose*w,per=day/freq,ml=per/conc;$('doseResult').innerHTML=resultBox([['Dose total diária',fmt(day,2)+' mg/dia'],['Dose por administração',fmt(per,2)+' mg/dose'],['Volume por administração',fmt(ml,2)+' mL/dose']]);};
+$('calcUrine').onclick=()=>{const v=num('uVolume'),w=num('uWeight'),h=num('uHours');if(!Number.isFinite(v)||v<0||!safe(w)||!safe(h)){$('urineResult').innerHTML='<div class="notice">Preencha volume, peso e período válidos.</div>';return;}$('urineResult').innerHTML=resultBox([['Diurese',fmt(v/(w*h),2)+' mL/kg/h']]);};
+$('calcPc').onclick=()=>{const p=num('pcProtein'),c=num('pcCreat');if(!Number.isFinite(p)||p<0||!safe(c)){$('pcResult').innerHTML='<div class="notice">Informe proteína e creatinina urinárias válidas.</div>';return;}$('pcResult').innerHTML=resultBox([['Relação proteína/creatinina',fmt(p/c,3)]])+ '<p class="muted" style="font-size:12px">As duas concentrações devem estar na mesma unidade.</p>';};
+
+// Fluid balance: records intentionally remain in memory only and are cleared on reload.
+let fluid=[];
+function setDefaultDate(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('fTime').value=d.toISOString().slice(0,16);}
+setDefaultDate();
+$('addFluid').onclick=()=>{const dt=$('fTime').value,vol=num('fVolume');if(!dt||!Number.isFinite(vol)||vol<0){alert('Informe data/hora e volume válido.');return;}fluid.push({id:Date.now()+Math.random(),time:new Date(dt).getTime(),type:$('fType').value,cat:$('fCategory').value,vol,note:$('fNote').value});$('fVolume').value='';$('fNote').value='';renderFluid();};
+$('clearFluid').onclick=()=>{if(confirm('Apagar todos os registros desta sessão?')){fluid=[];renderFluid();}};
+$('fPreset').onchange=()=>{$('customDates').classList.toggle('hidden',$('fPreset').value!=='custom');renderFluid();};
+$('fWeight').oninput=renderFluid;$('fStart').onchange=renderFluid;$('fEnd').onchange=renderFluid;
+function renderFluid(){
+ const preset=$('fPreset').value,now=Date.now();let start=-Infinity,end=Infinity;
+ if(preset!=='all'&&preset!=='custom'){start=now-Number(preset)*3600000;end=now;}
+ if(preset==='custom'){start=$('fStart').value?new Date($('fStart').value).getTime():NaN;end=$('fEnd').value?new Date($('fEnd').value).getTime():NaN;}
+ const selected=fluid.filter(x=>Number.isFinite(start)&&Number.isFinite(end)&&x.time>=start&&x.time<=end);
+ const ins=selected.filter(x=>x.type==='in').reduce((a,x)=>a+x.vol,0),outs=selected.filter(x=>x.type==='out').reduce((a,x)=>a+x.vol,0),net=ins-outs,w=num('fWeight');
+ const allIn=fluid.filter(x=>x.type==='in').reduce((a,x)=>a+x.vol,0),allOut=fluid.filter(x=>x.type==='out').reduce((a,x)=>a+x.vol,0);
+ const metrics=[['Entradas',fmt(ins,1)+' mL'],['Saídas',fmt(outs,1)+' mL'],['Saldo',fmt(net,1)+' mL'],['Saldo acumulado registrado',fmt(allIn-allOut,1)+' mL']];
+ if(safe(w)){metrics.push(['Saldo por peso',fmt(net/w,2)+' mL/kg']);metrics.push(['Saldo / peso',fmt(net/w/10,2)+'%']);}
+ $('fluidSummary').innerHTML=metrics.map(x=>`<div class="metric"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+ $('fluidRows').innerHTML=selected.length?selected.sort((a,b)=>b.time-a.time).map(x=>`<tr><td>${new Date(x.time).toLocaleString('pt-BR')}</td><td>${x.type==='in'?'Entrada':'Saída'}</td><td>${x.cat}${x.note?' · '+escapeHtml(x.note):''}</td><td>${fmt(x.vol,1)}</td><td><button class="btn small danger" data-del="${x.id}">Excluir</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">Nenhum registro no período selecionado.</td></tr>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{fluid=fluid.filter(x=>String(x.id)!==b.dataset.del);renderFluid();});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+renderFluid();
+
+// Basic local formatter: maps common labels and preserves other result-bearing lines instead of silently dropping them.
+const aliases=[
+ [/hemoglobina|^hb\b/i,'Hb'],[/hemat[oó]crito|^ht\b/i,'Ht'],[/plaquetas|^plaq/i,'Plaq'],[/leuc[oó]citos totais|^leuco\b/i,'Leuco'],
+ [/creatinina/i,'Cr'],[/ureia/i,'Ur'],[/s[oó]dio/i,'Na'],[/pot[aá]ssio/i,'K'],[/cloro/i,'Cl'],[/c[aá]lcio ioniz/i,'CaI'],[/c[aá]lcio total|^c[aá]lcio$/i,'CaT'],[/f[oó]sforo/i,'P'],[/magn[eé]sio/i,'Mg'],[/glicose/i,'Glic'],[/albumina/i,'Alb'],[/prote[ií]na c reativa|\bpcr\b/i,'PCR'],[/aspartato aminotransferase|\bast\b|\btgo\b/i,'AST'],[/alanina aminotransferase|\balt\b|\btgp\b/i,'ALT'],[/fosfatase alcalina/i,'FA'],[/gama.?gt/i,'GGT'],[/bilirrubina total/i,'BT'],[/vitamina d/i,'Vit D'],[/pTH|paratorm[oô]nio/i,'PTH'],[/hem[aá]cias/i,'Hm'],[/densidade/i,'Dens'],[/prote[ií]na urin[aá]ria/i,'Ptn'],[/urocultura|cultura de urina/i,'UC']
+];
+function cleanLine(s){return s.replace(/&nbsp;|&#x20;/gi,' ').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();}
+function extractValue(line){
+ const parts=line.split(/\t+|\s{2,}|\|/).map(x=>x.trim()).filter(Boolean);
+ if(parts.length>=2){for(let i=1;i<parts.length;i++){if(/[-+]?\d+(?:[.,]\d+)?|negativo|positivo|ausente|reagente|não reagente|inferior|superior|em andamento|aguardando/i.test(parts[i]))return parts[i];}}
+ const m=line.match(/(?:resultado\s*)?[:=]\s*(.+)$/i);if(m)return m[1].trim();
+ const nums=line.match(/[-+]?\d+(?:[.,]\d+)?(?:\s*(?:mg\/dL|g\/dL|mEq\/L|mmol\/L|U\/L|%|\/mm³|mil\/mm³))?/i);
+ return nums?nums[0]:'';
+}
+function formatLabs(){
+ const raw=$('labInput').value;if(!raw.trim()){$('labOutput').textContent='Cole os exames antes de formatar.';return;}
+ const lines=raw.split(/\r?\n/).map(cleanLine).filter(Boolean),items=[],pending=[],other=[];
+ const skip=/^(resultado|valor de referência|refer[eê]ncia|unidade|material|m[eé]todo|observa[cç][aã]o|exame|data da coleta|liberado em)/i;
+ for(let line of lines){
+   if(skip.test(line))continue;
+   if(/aguardando|em andamento|pendente|n[aã]o realizado/i.test(line)){pending.push(line);continue;}
+   if(/hem[aá]cias|vcm|hcm|chcm|rdw/i.test(line)&&/hemograma/i.test(raw)) {if(/vcm|hcm|chcm|rdw/i.test(line))continue;}
+   let label=null;for(const [re,abbr] of aliases){if(re.test(line)){label=abbr;break;}}
+   const value=extractValue(line);
+   if(label&&value){items.push({label,value,line});}
+   else if(value&&/[0-9]/.test(value)){other.push(line);}
+   else if(/cultura|antibi[oó]tico|sens[ií]vel|resistente|urina|gasometria/i.test(line)){other.push(line);}
+ }
+ const find=label=>items.filter(x=>x.label===label).map(x=>x.value);
+ const output=[];
+ // Hemogram first, only values actually detected.
+ const hb=find('Hb')[0],ht=find('Ht')[0],leuco=find('Leuco')[0],plaq=find('Plaq')[0];
+ const hem=[];if(hb)hem.push('Hb '+hb);if(ht)hem.push('Ht '+ht);if(leuco)hem.push('Leuco '+leuco);if(plaq)hem.push('Plaq '+plaq);
+ if(hem.length)output.push(hem.join(' | '));
+ // Remaining mapped serum and urine results; preserve repeated values.
+ const urineLabels=['Dens','Ptn','Hm'];
+ const urine=[];
+ for(const x of items){if(['Hb','Ht','Leuco','Plaq'].includes(x.label))continue;const s=x.label+' '+x.value;if(urineLabels.includes(x.label))urine.push(s);else output.push(s);}
+ // Avoid silently dropping non-mapped result-bearing rows.
+ for(const x of other){if(!output.includes(x))output.push(x);}
+ if(urine.length)output.push('PU '+urine.join('; '));
+ if(pending.length)output.push('AGUARDO: '+pending.join('; '));
+ $('labOutput').textContent=output.length?output.join(' | '):'Não foi possível identificar resultados automaticamente. Revise o texto original abaixo e não descarte nenhum exame:\n'+raw;
+}
+$('formatLabs').onclick=formatLabs;
+$('clearLabs').onclick=()=>{$('labInput').value='';$('labOutput').textContent='O resultado formatado aparecerá aqui.';};
+$('copyLabs').onclick=async()=>{const t=$('labOutput').textContent;if(!t||t.startsWith('O resultado'))return;try{await navigator.clipboard.writeText(t);$('copyLabs').textContent='Copiado!';setTimeout(()=>$('copyLabs').textContent='Copiar resultado',1400);}catch(e){alert('Não foi possível copiar automaticamente. Selecione o texto e copie.');}};
+</script>
+</body></html>
