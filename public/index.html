@@ -318,11 +318,12 @@ function formatLabs(){
   [/^(?:sodio|na)\b/,'Na'],[/^(?:potassio|k)\b/,'K'],[/^(?:cloro|cl)\b/,'Cl'],
   [/^(?:calcio ionizavel|calcio ionizado|cai)\b/,'CaI'],[/^(?:calcio total|calcio|cat)\b/,'CaT'],
   [/^(?:fosforo|fosfato|p)\b/,'P'],[/^(?:magnesio|mg)\b/,'Mg'],[/^(?:glicose|glicemia|glic)\b/,'Glic'],
-  [/^(?:albumina|alb)\b/,'Alb'],[/^(?:proteina c reativa|pcr)\b/,'PCR'],
+  [/^(?:albumina|alb)\b/,'Alb'],[/^(?:colesterol total|colesterol soro|colesterol)\b/,'Col'],[/^(?:hdl colesterol|hdl)\b/,'HDL'],[/^(?:ldl colesterol|ldl)\b/,'LDL'],[/^(?:triglicerideos|triglicerides|tg)\b/,'TG'],[/^(?:vldl colesterol|vldl)\b/,'VLDL'],[/^(?:proteina c reativa|pcr)\b/,'PCR'],
   [/^(?:aspartato aminotransferase|ast|tgo)\b/,'AST'],[/^(?:alanina aminotransferase|alt|tgp)\b/,'ALT'],
   [/^(?:fosfatase alcalina|fa)\b/,'FA'],[/^(?:gama.?gt|ggt)\b/,'GGT'],
   [/^(?:bilirrubina total|bt)\b/,'BT'],[/^(?:vitamina d|25.?hidroxi)\b/,'Vit D'],[/^(?:pth|paratormonio)\b/,'PTH'],
   [/^(?:hemacias|hemacias urinarias)\b/,'Hm','urine'],[/^(?:densidade)\b/,'Dens','urine'],
+   [/^(?:glicose)\b/,'Glic','urine'],
   [/^(?:proteina urinaria|proteina|proteinuria)\b/,'Ptn','urine'],
   [/^(?:leucocitos urinarios|leucocitos)\b/,'Leuco','urine'],
   [/^(?:celulas epiteliais|celulas)\b/,'Cels','urine'],[/^(?:ph)\b/,'pH'],
@@ -340,7 +341,7 @@ function formatLabs(){
    currentExam=headerName(t);
    const hn=norm(currentExam);
    gaso=/gasometria|\bgasov\b|\bgasoa\b|\bgas\b/.test(hn);
-   pcContext=/relacao.*proteina.*creatinina|proteina.*creatinina.*urinaria|\brpc\b|relacao p\/c/.test(hn);
+   pcContext=/relacao.*proteina.*creatinina|proteina.*creatinina.*urinaria|\brpc\b|relacao p\/c|creatinina.*urina|proteina.*urina/.test(hn);
    urineContext=!pcContext&&(/parcial de urina|urina tipo|sumario de urina|\bpu\b|eas/.test(hn));
    cultureContext=/urocultura|cultura de urina/.test(hn);
    bloodContext=/hemograma|\bhgm\b/.test(hn);
@@ -397,19 +398,33 @@ function formatLabs(){
    if(v)add('UC',/^negativ/i.test(v)?'NEG':/^positiv/i.test(v)?'POS':v,'culture');
    continue;
   }
+  if((/ldl/.test(norm(currentExam))||/vldl/.test(norm(currentExam))) && /^(?:colesterol|hdl|triglicerides?)\b/i.test(t))continue;
   if(/^resultado\b/i.test(t)&&currentExam){
    const val=firstLabValue(t);
    if(val){
     const ex=norm(currentExam);
     if(/urocultura|cultura/.test(ex))add('UC',val,'culture');
+    else if(/creatinina.*urina/.test(ex))pcCreat=val;
+    else if(/proteina.*urina/.test(ex))pcProtein=val;
     else{
-     const map=[[/creatinina/,'Cr'],[/ureia/,'Ur'],[/sodio/,'Na'],[/potassio/,'K'],[/cloro/,'Cl'],[/fosforo/,'P'],[/magnesio/,'Mg'],[/(?:glicose|glicemia)/,'Glic'],[/hemoglobina/,'Hb'],[/hematocrito/,'Ht'],[/plaquetas/,'Plaq'],[/leucocitos/,'Leuco'],[/calcio ion/,'CaI'],[/calcio/,'CaT']].find(([re])=>re.test(ex));
+     const map=[[/albumina/,'Alb'],[/tgp|transaminase.*piruvica|alanina aminotransferase/,'ALT'],[/tgo|transaminase.*oxalacetica|aspartato aminotransferase/,'AST'],[/hdl/,'HDL'],[/vldl/,'VLDL'],[/ldl/,'LDL'],[/triglicer/,'TG'],[/colesterol/,'Col'],[/creatinina/,'Cr'],[/ureia/,'Ur'],[/sodio/,'Na'],[/potassio/,'K'],[/cloro/,'Cl'],[/fosforo/,'P'],[/magnesio/,'Mg'],[/(?:glicose|glicemia)/,'Glic'],[/hemoglobina/,'Hb'],[/hematocrito/,'Ht'],[/plaquetas/,'Plaq'],[/leucocitos/,'Leuco'],[/calcio ion/,'CaI'],[/calcio/,'CaT'],[/bacterioscopico/,'Bacterioscopia']].find(([re])=>re.test(ex));
      if(map)add(map[1],val);else unknown.push(currentExam+': '+t);
     }
    }
    continue;
   }
-  const alias=aliases.find(([re,label,group])=>{
+     if(urineContext && /^(?:cilindros|cristais|muco)\b/.test(n)){
+    const m=t.match(/^(?:cilindros|cristais|muco)\s+(.+)$/i);
+    if(m){
+     const key=/^cilindros/.test(n)?'Cil':/^cristais/.test(n)?'Crist':'Muco';
+     const val=cleanLine(m[1]);
+     if(key==='Crist' && /ausentes|ausente|negativo|negativa/i.test(val))continue;
+     add(key,val,'urine');
+    }
+    continue;
+   }
+   if(urineContext && /^(?:c\.cet[oô]nicos|pig\. bil\.|nitrito|urobil|cor|aspecto|repetido|libera ok)\b/.test(n))continue;
+   const alias=aliases.find(([re,label,group])=>{
    if(!re.test(n))return false;
    if(label==='Leuco')return urineContext?(group==='urine'):group!=='urine';
    if(label==='Hm')return urineContext;
@@ -417,12 +432,14 @@ function formatLabs(){
    return true;
   });
   if(alias){
-   const label=alias[1], rawLabel=t.match(/^\S+/)?.[0]||'';
+   let label=alias[1]; const rawLabel=t.match(/^\S+/)?.[0]||'';
    let value=getValue(t,rawLabel);
    if(label==='pH'&&gaso){add(label,value,'gaso');continue;}
    let group=alias[2]||'serum';
    if(label==='pH'&&urineContext)group='urine';
+   if(label==='Glic'&&urineContext)group='urine';
    if(label==='Leuco'&&urineContext)group='urine';
+   if(label==='Hb'&&urineContext){label='HbU';group='urine';}
    if(group==='urine'&&!urineContext&&label==='Leuco')group='blood';
    add(label,value,group);continue;
   }
