@@ -298,7 +298,12 @@ function formatLabs(){
  };
  const add=(label,value,group='serum')=>{
   if(!value)return;
+  if(group==='gaso') value=String(value).replace(/\./g,',').replace(/,(\d*?[1-9])0+$/,',$1').replace(/,0+$/,'');
+  if(group==='urine' && label==='Dens') value=String(value).replace(/^1[.,](\d{3})$/,'1$1').replace(/\D/g,'');
+  if(group==='urine' && ['Hm','Leuco','Cels'].includes(label)) value=String(value).replace(/\.(?=\d{3}(?:$|\s))/g,'');
+  if(group==='urine' && label==='Ptn') value=String(value).replace(/^([<>])\s*(\d{1,3})\.(\d{3})$/,'$1$2$3');
   value=normalizeLabValue(value);
+  if(found.some(x=>x.group===group&&x.label===label&&x.value===value))return;
   if(group==='blood'&&found.some(x=>x.group==='blood'&&x.label===label))return;
   found.push({label,value,group});
  };
@@ -341,8 +346,8 @@ function formatLabs(){
    currentExam=headerName(t);
    const hn=norm(currentExam);
    gaso=/gasometria|\bgasov\b|\bgasoa\b|\bgas\b/.test(hn);
-   pcContext=/relacao.*proteina.*creatinina|proteina.*creatinina.*urinaria|\brpc\b|relacao p\/c|creatinina.*urina|proteina.*urina/.test(hn);
-   urineContext=!pcContext&&(/parcial de urina|urina tipo|sumario de urina|\bpu\b|eas/.test(hn));
+   pcContext=/relacao.*proteina.*creatinina|proteina.*creatinina.*urinaria|\brpc\b|relacao p\/c|creatinina.*urina|proteina.*urina|\bcrau\b|\bprotau\b/.test(hn);
+   urineContext=!pcContext&&(/parcial de urina|urina tipo|sumario de urina|\bpu\b|\beas\b|\buri\b/.test(hn));
    cultureContext=/urocultura|cultura de urina/.test(hn);
    bloodContext=/hemograma|\bhgm\b/.test(hn);
    coag=/coagul|\btp\b|\bttpa\b|protrombina/.test(hn);
@@ -385,11 +390,11 @@ function formatLabs(){
    if(v&&!differential.some(x=>x.startsWith(diff[1]+' ')))differential.push(diff[1]+' '+v);
    continue;
   }
-  if(pcContext&&/^(?:proteina urinaria|proteina|proteinuria)\b/.test(n)){
+  if(pcContext&&/^(?:proteina(?:\s+na)?\s+urina|proteina urinaria|proteina|proteinuria)\b/.test(n)){
    pcProtein=firstLabValue(t.replace(/^\S+\s*/,''));
    continue;
   }
-  if(pcContext&&/^(?:creatinina urinaria|creatinina)\b/.test(n)){
+  if(pcContext&&/^(?:creatinina\s+na\s+urina|creatinina urinaria|creatinina)\b/.test(n)){
    pcCreat=firstLabValue(t.replace(/^\S+\s*/,''));
    continue;
   }
@@ -400,12 +405,15 @@ function formatLabs(){
   }
   if((/ldl/.test(norm(currentExam))||/vldl/.test(norm(currentExam))) && /^(?:colesterol|hdl|triglicerides?)\b/i.test(t))continue;
   if(/^resultado\b/i.test(t)&&currentExam){
+   const exNow=norm(currentExam);
+   if(/bacterioscopico/.test(exNow) && /nao foram observados microorganismos|nao foram observados microrganismos/.test(n)){add('BacU','NEG','culture');continue;}
    const val=firstLabValue(t);
    if(val){
     const ex=norm(currentExam);
     if(/urocultura|cultura/.test(ex))add('UC',val,'culture');
-    else if(/creatinina.*urina/.test(ex))pcCreat=val;
-    else if(/proteina.*urina/.test(ex))pcProtein=val;
+    else if(/bacterioscopico/.test(ex))add('BacU',/nao foram observados|negativ/i.test(norm(val))?'NEG':val,'culture');
+    else if(/creatinina.*urina|\bcrau\b/.test(ex))pcCreat=val;
+    else if(/proteina.*urina|\bprot au\b|\bprotau\b/.test(ex))pcProtein=val;
     else{
      const map=[[/albumina/,'Alb'],[/tgp|transaminase.*piruvica|alanina aminotransferase/,'ALT'],[/tgo|transaminase.*oxalacetica|aspartato aminotransferase/,'AST'],[/hdl/,'HDL'],[/vldl/,'VLDL'],[/ldl/,'LDL'],[/triglicer/,'TG'],[/colesterol/,'Col'],[/creatinina/,'Cr'],[/ureia/,'Ur'],[/sodio/,'Na'],[/potassio/,'K'],[/cloro/,'Cl'],[/fosforo/,'P'],[/magnesio/,'Mg'],[/(?:glicose|glicemia)/,'Glic'],[/hemoglobina/,'Hb'],[/hematocrito/,'Ht'],[/plaquetas/,'Plaq'],[/leucocitos/,'Leuco'],[/calcio ion/,'CaI'],[/calcio/,'CaT'],[/bacterioscopico/,'Bacterioscopia']].find(([re])=>re.test(ex));
      if(map)add(map[1],val);else unknown.push(currentExam+': '+t);
@@ -417,16 +425,18 @@ function formatLabs(){
     const m=t.match(/^(?:cilindros|cristais|muco)\s+(.+)$/i);
     if(m){
      const key=/^cilindros/.test(n)?'Cil':/^cristais/.test(n)?'Crist':'Muco';
-     const val=cleanLine(m[1]);
+     let val=cleanLine(m[1]);
+     if(key==='Muco' && /^presente(?:\s*\+)?(?:\s+presente(?:\s*\+)?)?$/i.test(val))val='+';
+     val=val.replace(/^(.+?)\s+\1$/i,'$1');
      if(key==='Crist' && /ausentes|ausente|negativo|negativa/i.test(val))continue;
      add(key,val,'urine');
     }
     continue;
    }
-   if(urineContext && /^(?:c\.cet[oô]nicos|pig\. bil\.|nitrito|urobil|cor|aspecto|repetido|libera ok)\b/.test(n))continue;
+   if(/^(?:c\.cet|pig\.|nitrito|urobil|cor|aspecto|repetido|libera ok)/.test(n))continue;
    const alias=aliases.find(([re,label,group])=>{
    if(!re.test(n))return false;
-   if(label==='Leuco')return urineContext?(group==='urine'):group!=='urine';
+   if(label==='Leuco')return urineContext?(group==='urine'||group===undefined):group!=='urine';
    if(label==='Hm')return urineContext;
    if(label==='pH')return true;
    return true;
@@ -439,7 +449,7 @@ function formatLabs(){
    if(label==='pH'&&urineContext)group='urine';
    if(label==='Glic'&&urineContext)group='urine';
    if(label==='Leuco'&&urineContext)group='urine';
-   if(label==='Hb'&&urineContext){label='HbU';group='urine';}
+   if(label==='Hb'&&urineContext){group='urine';}
    if(group==='urine'&&!urineContext&&label==='Leuco')group='blood';
    add(label,value,group);continue;
   }
